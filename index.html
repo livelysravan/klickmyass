@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAGE TAP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+       body {
+    background: radial-gradient(circle at center, #1a0000 0%, #000000 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column; /* Changed from column-reverse to column */
+    justify-content: center;
+    align-items: center;
+    font-family: 'Courier New', monospace;
+    overflow: hidden;
+    position: relative;
+}
+
+
+        /* Screen shake animation */
+        body.shake {
+            animation: screenShake 0.5s ease-in-out;
+        }
+
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            10% { transform: translate(-2px, -1px) rotate(-0.5deg); }
+            20% { transform: translate(-1px, 1px) rotate(0.5deg); }
+            30% { transform: translate(1px, -1px) rotate(-0.5deg); }
+            40% { transform: translate(-1px, 2px) rotate(0.5deg); }
+            50% { transform: translate(-2px, 1px) rotate(-0.5deg); }
+            60% { transform: translate(2px, 1px) rotate(0.5deg); }
+            70% { transform: translate(-1px, -2px) rotate(-0.5deg); }
+            80% { transform: translate(-2px, -1px) rotate(0.5deg); }
+            90% { transform: translate(2px, -1px) rotate(-0.5deg); }
+        }
+
+        /* Aggressive button styling */
+        .btn-class-name {
+            --primary: 220, 20, 60;
+            --secondary: 139, 0, 0;
+            width: 140px;
+            height: 120px;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            user-select: none;
+            touch-action: manipulation;
+            border: 4px solid #8b0000;
+            box-shadow: 
+                0 0 20px rgba(220, 20, 60, 0.5),
+                inset 0 0 20px rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            position: relative;
+            transition: all 0.1s ease;
+            background: linear-gradient(145deg, #2d0000, #1a0000);
+        }
+
+        .btn-class-name:hover {
+            box-shadow: 
+                0 0 30px rgba(220, 20, 60, 0.8),
+                inset 0 0 20px rgba(0, 0, 0, 0.9);
+            transform: scale(1.02);
+        }
+
+        .btn-class-name .back {
+            background: radial-gradient(circle, #8b0000 0%, #2d0000 100%);
+            border-radius: 10px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .btn-class-name .front {
+            background: linear-gradient(145deg, #dc143c 0%, #8b0000 100%);
+            box-shadow: 
+                0 8px 16px rgba(0, 0, 0, 0.8),
+                inset 0 2px 4px rgba(220, 20, 60, 0.3);
+            border-radius: 10px;
+            position: absolute;
+            border: 2px solid #8b0000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            font-weight: 900;
+            font-family: inherit;
+            transform: translateY(-8px);
+            transition: all 0.1s ease;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(220, 20, 60, 0.8);
+        }
+
+        .btn-class-name:active .front {
+            transform: translateY(0px);
+            box-shadow: 
+                0 2px 4px rgba(0, 0, 0, 0.8),
+                inset 0 2px 8px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(145deg, #8b0000 0%, #2d0000 100%);
+        }
+
+        /* Aggressive counter styling */
+        .counter {
+            background: linear-gradient(145deg, #2d0000, #000000);
+            border: 3px solid #8b0000;
+            border-radius: 10px;
+            padding: 20px 35px;
+            margin-bottom: 80px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            box-shadow: 
+                0 0 30px rgba(220, 20, 60, 0.3),
+                inset 0 0 10px rgba(0, 0, 0, 0.8);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .counter::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(220, 20, 60, 0.3), transparent);
+            transition: left 0.3s;
+        }
+
+        .counter.flash::before {
+            left: 100%;
+        }
+
+        .counter-number {
+            color: #dc143c;
+            font-size: 2.5rem;
+            font-weight: 900;
+            display: inline-block;
+            transition: all 0.15s ease;
+            text-shadow: 
+                0 0 20px rgba(220, 20, 60, 0.8),
+                0 0 40px rgba(220, 20, 60, 0.4);
+            min-width: 80px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+        }
+
+        .counter-number.explode {
+            transform: scale(1.5);
+            color: #ff0000;
+            text-shadow: 
+                0 0 30px rgba(255, 0, 0, 1),
+                0 0 60px rgba(255, 0, 0, 0.5);
+        }
+
+        /* Explosion effect */
+        .explosion {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .explosion-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #ff0000;
+            border-radius: 50%;
+            animation: explode 0.6s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% {
+                transform: scale(1) translate(0, 0);
+                opacity: 1;
+                box-shadow: 0 0 10px #ff0000;
+            }
+            100% {
+                transform: scale(0.5) translate(var(--dx), var(--dy));
+                opacity: 0;
+                box-shadow: 0 0 5px #ff0000;
+            }
+        }
+
+        /* Button smash animation */
+        .btn-class-name.smash {
+            animation: smash 0.3s ease-out;
+        }
+
+        @keyframes smash {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.95); }
+            100% { transform: scale(1.05); }
+        }
+
+        /* Flash overlay */
+        .flash-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle, rgba(220, 20, 60, 0.3) 0%, transparent 70%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 500;
+            transition: opacity 0.1s ease;
+        }
+
+        .flash-overlay.active {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="flash-overlay" id="flashOverlay"></div>
+    
+    <div class="counter" id="counterContainer">
+        <span class="counter-number" id="tapCount">0</span>
+    </div>
+
+    <button class="btn-class-name" id="rageButton">
+        <span class="back"></span>
+        <span class="front">👊</span>
+    </button>
+
+    <script>
+        const rageButton = document.getElementById('rageButton');
+        const tapCount = document.getElementById('tapCount');
+        const counterContainer = document.getElementById('counterContainer');
+        const flashOverlay = document.getElementById('flashOverlay');
+        const body = document.body;
+        
+        // Load saved count from localStorage
+        let count = parseInt(localStorage.getItem('rageTapCount') || '0');
+        tapCount.textContent = count;
+
+        // Create audio context for aggressive sound effect
+        let audioContext;
+        let audioBuffer;
+
+        // Initialize audio on first user interaction
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // Create an aggressive punch/slam sound effect
+                const sampleRate = audioContext.sampleRate;
+                const duration = 0.2; // 200ms
+                const length = sampleRate * duration;
+                const buffer = audioContext.createBuffer(1, length, sampleRate);
+                const data = buffer.getChannelData(0);
+                
+                // Generate aggressive punch sound with low frequency thump
+                for (let i = 0; i < length; i++) {
+                    const t = i / sampleRate;
+                    // Low frequency thump
+                    const thump = Math.sin(2 * Math.PI * 60 * t) * Math.exp(-t * 8);
+                    // Mid frequency crack
+                    const crack = Math.sin(2 * Math.PI * 400 * t) * Math.exp(-t * 15);
+                    // High frequency snap
+                    const snap = (Math.random() * 2 - 1) * 0.3 * Math.exp(-t * 25);
+                    // Combine for aggressive punch sound
+                    data[i] = (thump * 0.7 + crack * 0.4 + snap * 0.3) * 0.6;
+                }
+                
+                audioBuffer = buffer;
+            }
+        }
+
+        // Play aggressive sound effect
+        function playSound() {
+            if (audioContext && audioBuffer) {
+                const source = audioContext.createBufferSource();
+                const gainNode = audioContext.createGain();
+                
+                source.buffer = audioBuffer;
+                source.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                gainNode.gain.setValueAtTime(0.7, audioContext.currentTime);
+                source.start();
+            }
+        }
+
+        // Create explosion effect
+        function createExplosion() {
+            const explosion = document.createElement('div');
+            explosion.className = 'explosion';
+            
+            const rect = rageButton.getBoundingClientRect();
+            explosion.style.left = (rect.left + rect.width / 2) + 'px';
+            explosion.style.top = (rect.top + rect.height / 2) + 'px';
+            
+            // Create particles
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'explosion-particle';
+                
+                const angle = (i / 20) * Math.PI * 2;
+                const distance = 80 + Math.random() * 40;
+                const dx = Math.cos(angle) * distance;
+                const dy = Math.sin(angle) * distance;
+                
+                particle.style.setProperty('--dx', dx + 'px');
+                particle.style.setProperty('--dy', dy + 'px');
+                
+                explosion.appendChild(particle);
+            }
+            
+            body.appendChild(explosion);
+            
+            // Remove explosion after animation
+            setTimeout(() => {
+                explosion.remove();
+            }, 600);
+        }
+
+        // Handle button click with aggressive feedback
+        rageButton.addEventListener('click', () => {
+            // Initialize audio on first click
+            initAudio();
+            
+            // Increment counter
+            count++;
+            tapCount.textContent = count;
+            
+            // Save to localStorage
+            localStorage.setItem('rageTapCount', count.toString());
+            
+            // Aggressive visual feedback
+            tapCount.classList.add('explode');
+            setTimeout(() => tapCount.classList.remove('explode'), 150);
+            
+            // Counter flash effect
+            counterContainer.classList.add('flash');
+            setTimeout(() => counterContainer.classList.remove('flash'), 300);
+            
+            // Button smash animation
+            rageButton.classList.add('smash');
+            setTimeout(() => rageButton.classList.remove('smash'), 300);
+            
+            // Screen shake
+            body.classList.add('shake');
+            setTimeout(() => body.classList.remove('shake'), 500);
+            
+            // Flash overlay
+            flashOverlay.classList.add('active');
+            setTimeout(() => flashOverlay.classList.remove('active'), 100);
+            
+            // Explosion effect
+            createExplosion();
+            
+            // Play aggressive sound effect
+            playSound();
+            
+            // Stronger vibration on mobile
+            if (navigator.vibrate) {
+                navigator.vibrate([100, 50, 100]);
+            }
+        });
+
+        // Prevent context menu on long press (mobile)
+        rageButton.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+        });
+    </script>
+</body>
+</html>
